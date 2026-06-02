@@ -1,66 +1,102 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Raslocks
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Raslocks is a Laravel web application for managing locks and allocating access
+codes to customers.
 
-## About Laravel
+The application lets an administrator store lock details, upload code lists,
+assign an unused code for a selected date range, keep allocation history, and
+send the allocated code by email.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Manage locks from the Backpack admin panel.
+- Store lock details such as serial number, master code, initial code, provider,
+  location, and notes.
+- Upload lock codes from CSV files.
+- Allocate available lock codes to a customer.
+- Track allocation and expiration dates.
+- Store customer name, email, allocated code, and transaction history.
+- Send allocated lock code details by email.
+- View lock details, current codes, and previous allocations.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+- PHP 8.1+
+- Laravel 10
+- Backpack CRUD
+- Blade templates
+- jQuery
+- Vite
+- MySQL or another Laravel-supported database
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Important Files
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- `routes/web.php` - Web routes for the public form, lock fetching, allocation,
+  and email actions.
+- `app/Http/Controllers/Admin/LockCrudController.php` - Main controller for lock
+  administration, CSV upload, code allocation, and email sending.
+- `app/Models/Lock.php` - Model for the `locks` table.
+- `app/Models/codes.php` - Model for the `code` table.
+- `app/Models/transactions.php` - Model for the `transactions` table.
+- `resources/views/raslockform.blade.php` - Public lock allocation form.
+- `resources/views/lock/lock-info.blade.php` - Admin lock detail and allocation
+  screen.
+- `resources/views/mail.blade.php` - Email template for sending allocated code
+  details.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 2000 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Database Notes
 
-## Laravel Sponsors
+The repository contains the default Laravel migrations, but the custom tables
+used by the application are:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+- `locks`
+- `code`
+- `transactions`
 
-### Premium Partners
+If you are setting up the project on a new machine, make sure these tables exist
+in the configured database. They may need to be imported from an existing SQL
+dump or recreated with new migrations.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[OP.GG](https://op.gg)**
-- **[WebReinvent](https://webreinvent.com/?utm_source=laravel&utm_medium=github&utm_campaign=patreon-sponsors)**
-- **[Lendio](https://lendio.com)**
+## Installation
 
-## Contributing
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Update `.env` with your database and mail settings.
 
-## Code of Conduct
+Then run:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+php artisan migrate
+npm run build
+php artisan serve
+```
 
-## Security Vulnerabilities
+For local frontend development, you can also run:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+npm run dev
+```
 
-## License
+## Usage
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- Visit `/lockform` to use the public lock allocation form.
+- Visit the Backpack admin panel to manage locks.
+- Use the lock detail screen to upload CSV code files and review allocation
+  history.
+
+## CSV Upload
+
+The CSV upload flow expects a code file for a selected lock. The controller
+checks for a `current_code` column and stores imported code values in the `code`
+table.
+
+## Email
+
+The application uses Laravel Mail to send allocation details to a customer. Make
+sure the mail settings in `.env` are configured before using the email feature.
+
