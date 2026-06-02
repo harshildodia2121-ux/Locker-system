@@ -1,0 +1,23 @@
+.nav-tabs .nav-link {
+  color: #506690;
+  background-color: white;
+}
+
+tabs .nav-link.active, .nav-tabs .nav-link.active:focus {
+  border-color: rgba(0,40,100,.12);
+  border-bottom: 1px solid #fff;
+  outline: 0px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px;
+}
+
+tr:nth-child(even) {background-color: #f2f2f2;}
+
